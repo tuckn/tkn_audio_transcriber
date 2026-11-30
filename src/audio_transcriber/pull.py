@@ -19,6 +19,8 @@ from .errors import AudioTranscriberError, CloudUploadApprovalError, ConfigError
 from .io_utils import atomic_copy_file, sha256_file
 from .logging_config import log_success
 from .models import TranscriptionResult
+from .paths import created_at
+from .paths import fill_path_template as _fill
 from .pipeline import TranscriptionPipeline, dry_run_plan, planned_outputs
 
 ARCHIVE_NAME_FORMAT = "%Y%m%dT%H%M%S%z"
@@ -55,14 +57,6 @@ def select_sources(
     return [by_name[name] for name in dict.fromkeys(names)]
 
 
-def created_at(stat: os.stat_result) -> datetime:
-    """Creation time when the platform records it (Windows), else modification time."""
-    timestamp = getattr(stat, "st_birthtime", None)
-    if not isinstance(timestamp, int | float):
-        timestamp = stat.st_mtime
-    return datetime.fromtimestamp(timestamp).astimezone()
-
-
 def archive_name(naming: str, path: Path, moment: datetime) -> str:
     """File name for the archived copy of `path`, by the `archive.name` setting."""
     if naming == "original":
@@ -71,10 +65,6 @@ def archive_name(naming: str, path: Path, moment: datetime) -> str:
     if naming == "created-time-original":
         return f"{stamp}_{path.name}"
     return stamp + path.suffix
-
-
-def _fill(template: str, moment: datetime) -> str:
-    return template.replace("{year}", f"{moment.year:04d}")
 
 
 def _same_directory(first: Path, second: Path) -> bool:

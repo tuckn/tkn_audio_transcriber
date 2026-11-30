@@ -37,6 +37,7 @@ transcription:
 
 folders:
   # Root for source-name/hash folders containing audio.flac and transcripts.
+  # `{year}` is the year of the input file's creation time, as in sources.
   # --output-dir overrides it; a source always uses its own output_dir.
   output: .
   local_models: ~/.cache/audio_transcriber/models

@@ -304,6 +304,20 @@ def test_relative_paths_are_resolved_from_current_working_directory(
     assert resolved.path("output_dir") == (tmp_path / "relative" / "output").resolve()
 
 
+def test_folders_output_accepts_only_year_placeholder(tmp_path: Path) -> None:
+    accepted = _write(
+        tmp_path / "ok.yaml", 'schema_version: "5.0.0"\nfolders:\n  output: out/{year}\n'
+    )
+    resolved = resolve_config(cwd=tmp_path, home=tmp_path / "home", explicit_config=accepted)
+    assert resolved.path("output_dir") == (tmp_path / "out" / "{year}").resolve()
+
+    rejected = _write(
+        tmp_path / "bad.yaml", 'schema_version: "5.0.0"\nfolders:\n  output: out/{month}\n'
+    )
+    with pytest.raises(ConfigError, match="folders.output uses unsupported placeholder"):
+        resolve_config(cwd=tmp_path, home=tmp_path / "home", explicit_config=rejected)
+
+
 def test_output_dir_defaults_to_current_working_directory(tmp_path: Path) -> None:
     resolved = resolve_config(cwd=tmp_path, home=tmp_path / "home")
 

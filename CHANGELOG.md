@@ -24,6 +24,7 @@
 
 ### Fixed
 
+- `transcribe` が、`folders.output` と `--output-dir` に書いた `{year}` を年に置き換えず、`{year}` という名前のフォルダに保存していたのを直しました。`pull` の `output_dir` と同じく、入力ファイルの作成日時（作成日時を記録しないOSでは更新日時）の年に置き換えます。`transcribe --suggest-phrases` も同じです。`folders.output` に `{year}` 以外の `{...}` を書くと、設定のerrorになります。以前に `{year}` フォルダへ保存した文字起こしは移しません。
 - tkn-genai-bridge を 0.10.0（24d9d6c）から 27ac8e4（0.11.0）に更新しました。Claude Code で生成するたびに `~/.claude/projects` へ空のフォルダが増えないようにし、強制終了で残った一時フォルダを次の実行の最初の生成で消すようにしました。以前の版の Bridge が残したフォルダは消しません。
 
 ## [0.18.0] - 2026-11-10

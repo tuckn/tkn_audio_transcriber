@@ -250,6 +250,36 @@ def test_dry_run_changes_nothing_and_preserves_source(tmp_path: Path) -> None:
     assert not (tmp_path / "state").exists()
 
 
+def test_dry_run_fills_year_in_output_dir_from_source_creation_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "meeting.flac"
+    source.write_bytes(b"immutable source")
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        'schema_version: "5.0.0"\nfolders:\n  output: outputs/{year}\n', encoding="utf-8"
+    )
+    base = make_config(tmp_path)
+    config = resolve_config(
+        cwd=tmp_path,
+        home=tmp_path / "home",
+        explicit_config=config_file,
+        cli_overrides={
+            key: base.values[key] for key in ("state_dir", "model_dir", "cache_dir", "model")
+        },
+    )
+    monkeypatch.setattr(
+        "audio_transcriber.paths.created_at",
+        lambda stat: datetime(2025, 12, 31, 23, 59).astimezone(),
+    )
+
+    result = TranscriptionPipeline(
+        config=config, logger=make_logger(), ffmpeg=FakeFfmpeg([]),  # type: ignore[arg-type]
+    ).transcribe(source, dry_run=True, overwrite=False)
+
+    assert result.outputs.audio.parent.parent == (tmp_path / "outputs" / "2025").resolve()
+
+
 def test_dry_run_accepts_mp4_source(tmp_path: Path) -> None:
     source = tmp_path / "town-hall.mp4"
     source.write_bytes(b"immutable video container")

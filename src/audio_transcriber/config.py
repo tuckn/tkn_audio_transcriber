@@ -807,6 +807,8 @@ def _validate_shared_layer(value: dict[str, Any], path: Path) -> None:
                 (str, type(None)) if key == "output" else str
             )
             _require_type(item, expected, f"folders.{key}", path)
+            if key == "output" and item is not None:
+                _validate_path_template(item, "folders.output", path, placeholders=True)
     if "processing" in value:
         processing = _mapping(value["processing"], "processing", path)
         _reject_unknown(processing, PROCESSING_KEYS, "processing", path)

@@ -1,9 +1,32 @@
 from __future__ import annotations
 
+import os
 import re
+from datetime import datetime
 from pathlib import Path
 
 from .models import OutputPaths
+
+
+def created_at(stat: os.stat_result) -> datetime:
+    """Creation time when the platform records it (Windows), else modification time."""
+    timestamp = getattr(stat, "st_birthtime", None)
+    if not isinstance(timestamp, int | float):
+        timestamp = stat.st_mtime
+    return datetime.fromtimestamp(timestamp).astimezone()
+
+
+def fill_path_template(template: str, moment: datetime) -> str:
+    """Replace `{year}` in an output or archive path template."""
+    return template.replace("{year}", f"{moment.year:04d}")
+
+
+def output_root(template: Path, source: Path) -> Path:
+    """Output folder for `source`, with `{year}` from the source file's creation time."""
+    value = str(template)
+    if "{year}" not in value:
+        return template
+    return Path(fill_path_template(value, created_at(source.stat())))
 
 
 def safe_stem(source: Path) -> str:

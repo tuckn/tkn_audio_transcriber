@@ -51,7 +51,7 @@ from .job_state import JobTracker
 from .logging_config import log_success
 from .model_store import ensure_local_model
 from .models import OutputPaths, Segment, TranscriptionResult
-from .paths import job_directory, output_paths
+from .paths import job_directory, output_paths, output_root
 from .rendering import format_timestamp, markdown_transcript_lines
 from .rendering import render_jsonl as _render_jsonl
 from .rendering import render_srt as _render_srt
@@ -258,7 +258,7 @@ def planned_outputs(
         raise ValidationError("folders.output is required. Set it in config or pass --output-dir.")
     fingerprint = _fingerprint(source_hash, source_size, config)
     return fingerprint, output_paths(
-        output_dir,
+        output_root(output_dir, source),
         source,
         mode=config.active_mode,
         profile=config.active_profile,
@@ -379,7 +379,7 @@ class TranscriptionPipeline:
         source_hash = sha256_file(source_path)
         fingerprint = _fingerprint(source_hash, source_stat.st_size, self.config)
         outputs = output_paths(
-            output_dir,
+            output_root(output_dir, source_path),
             source_path,
             mode=self.config.active_mode,
             profile=self.config.active_profile,

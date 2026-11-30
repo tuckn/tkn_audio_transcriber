@@ -8,6 +8,7 @@ from typing import Any
 
 from .config import ResolvedConfig
 from .errors import AudioTranscriberError, ValidationError
+from .paths import output_root
 from .phrase_suggestions import preflight_phrase_generation, suggest_phrases
 from .pipeline import TranscriptionPipeline
 
@@ -26,6 +27,9 @@ def prepare_transcription(
     root = config.path("output_dir")
     if root is None:
         raise ValidationError("transcribe --suggest-phrases requires an output directory")
+    source = audio.expanduser()
+    if source.is_file():
+        root = output_root(root, source)
     root = root.expanduser().resolve()
     if root.exists() and not root.is_dir():
         raise ValidationError("Workflow output path is not a directory")
